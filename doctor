@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عيادة الدكتور الذكية - رعاية مدعومة بالذكاء الاصطناعي</title>
+    <!-- تحميل مكتبة Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- إعداد الخطوط -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Cairo:wght@400;700&display=swap');
+        body {
+            font-family: 'Cairo', 'Inter', sans-serif;
+            background-color: #f7fafc;
+        }
+        .header-bg {
+            background-image: url('289680709_109434991808820_3099978769270925023_n.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            position: relative;
+        }
+        .header-bg::before {
+            content: '';
+            position: absolute;
+            top: 0; right: 0; bottom: 0; left: 0;
+            background-color: rgba(0, 0, 0, 0.55);
+            z-index: 0;
+        }
+        .slide { display: none; }
+        .slide.active { display: block; }
+        .header-content { position: relative; z-index: 10; }
+        
+        /* تحسينات الواجهة للذكاء الاصطناعي */
+        .ai-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+        .loading-dots:after {
+            content: ' .';
+            animation: dots 1.5s steps(5, end) infinite;
+        }
+        @keyframes dots {
+            0%, 20% { content: ' .'; }
+            40% { content: ' ..'; }
+            60% { content: ' ...'; }
+            80%, 100% { content: ''; }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- 1. قسم الترويسة (Hero Section) مع Slider -->
+    <header class="header-bg text-white py-16 md:py-24">
+        <div class="container mx-auto px-4 text-center header-content">
+            <h1 class="text-4xl md:text-6xl font-extrabold mb-4 drop-shadow-lg">عيادة الدكتور [اسم الطبيب]</h1>
+            <p class="text-xl md:text-2xl mb-8 opacity-90 max-w-3xl mx-auto drop-shadow-md">
+                نجمع بين الخبرة الطبية وأحدث تقنيات الذكاء الاصطناعي لضمان أفضل ابتسامة لك.
+            </p>
+            
+            <a href="#booking-form" class="inline-block bg-white text-blue-600 font-bold py-3 px-8 rounded-full shadow-lg hover:bg-gray-100 transition duration-300 transform hover:scale-105 text-lg mb-12">
+                احجز موعدك الآن
+            </a>
+
+            <!-- Slider العروض -->
+            <div id="offers-slider" class="relative max-w-4xl mx-auto mt-10 p-6 bg-white bg-opacity-20 backdrop-blur-sm rounded-xl shadow-xl border border-white border-opacity-30">
+                <h2 class="text-2xl font-bold mb-4">عروضنا الحصرية لهذا الشهر</h2>
+                <div class="slide active p-4 rounded-lg bg-white bg-opacity-10 transition duration-500">
+                    <h3 class="text-xl font-semibold text-yellow-300">عرض التبييض السريع</h3>
+                    <p class="text-lg mt-2">احصل على جلسة تبييض ليزر احترافية بخصم 40% لفترة محدودة!</p>
+                </div>
+                <div class="slide p-4 rounded-lg bg-white bg-opacity-10 transition duration-500">
+                    <h3 class="text-xl font-semibold text-green-300">باكج زراعة الأسنان</h3>
+                    <p class="text-lg mt-2">استشارة مجانية + خصم 15% على تكلفة أول زراعة.</p>
+                </div>
+                <button onclick="changeSlide(-1)" class="absolute top-1/2 right-4 transform -translate-y-1/2 bg-white bg-opacity-30 p-2 rounded-full hover:bg-opacity-50 transition text-xl">&lt;</button>
+                <button onclick="changeSlide(1)" class="absolute top-1/2 left-4 transform -translate-y-1/2 bg-white bg-opacity-30 p-2 rounded-full hover:bg-opacity-50 transition text-xl">&gt;</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. قسم استشارة الذكاء الاصطناعي (Gemini AI Feature) -->
+    <section class="py-16 bg-blue-50 border-y border-blue-100">
+        <div class="container mx-auto px-4 max-w-4xl">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">الاستشارة الذكية المباشرة ✨</h2>
+                <p class="text-gray-600">صف أعراضك أو استفسر عن خدماتنا وسيجيبك مساعدنا الذكي فوراً</p>
+            </div>
+
+            <div class="ai-card p-6 rounded-2xl shadow-2xl">
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-bold mb-2">بماذا تشعر اليوم؟ أو ما الذي تود تغييره؟</label>
+                    <textarea id="aiPrompt" rows="3" 
+                        class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+                        placeholder="مثال: أشعر بألم حاد عند شرب البارد في الجهة اليمنى... أو أريد تجميل أسناني الأمامية"></textarea>
+                </div>
+                
+                <div class="flex flex-wrap gap-3 mb-6">
+                    <button onclick="askAI('diagnose')" id="aiBtnDiagnose"
+                        class="bg-blue-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-blue-700 transition flex items-center shadow-md">
+                        تحليل الأعراض ✨
+                    </button>
+                    <button onclick="askAI('cosmetic')" id="aiBtnCosmetic"
+                        class="bg-purple-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-purple-700 transition flex items-center shadow-md">
+                        استشارة تجميلية ✨
+                    </button>
+                </div>
+
+                <div id="aiResponseContainer" class="hidden">
+                    <div class="border-t border-gray-100 pt-4 mt-4">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="w-3 h-3 bg-blue-500 rounded-full"></span>
+                            <span class="font-bold text-blue-700">توصية المساعد الذكي:</span>
+                        </div>
+                        <div id="aiResult" class="text-gray-700 leading-relaxed bg-white p-4 rounded-lg border border-gray-100 italic">
+                            <!-- Response will appear here -->
+                        </div>
+                        <p class="text-[10px] text-gray-400 mt-2">* هذه الاستشارة أولية ولا تغني عن الكشف الطبي المباشر في العيادة.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. قسم الخدمات الأربع الرئيسية -->
+    <section id="services" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12 text-gray-800">خدماتنا المتميزة</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="bg-blue-50 p-6 rounded-xl shadow-lg border-t-4 border-blue-500">
+                    <div class="text-4xl mb-4 text-center">🦷</div>
+                    <h3 class="text-xl font-bold mb-3 text-center">تبييض الأسنان</h3>
+                    <p class="text-gray-600 text-center text-sm">أحدث تقنيات التبييض لابتسامة ناصعة بلمح البصر.</p>
+                </div>
+                <div class="bg-green-50 p-6 rounded-xl shadow-lg border-t-4 border-green-500">
+                    <div class="text-4xl mb-4 text-center">🛠️</div>
+                    <h3 class="text-xl font-bold mb-3 text-center">زراعة الأسنان</h3>
+                    <p class="text-gray-600 text-center text-sm">استعد قوة أسنانك ومظهرها الطبيعي بأفضل المواد.</p>
+                </div>
+                <div class="bg-yellow-50 p-6 rounded-xl shadow-lg border-t-4 border-yellow-500">
+                    <div class="text-4xl mb-4 text-center">✨</div>
+                    <h3 class="text-xl font-bold mb-3 text-center">التقويم الشفاف</h3>
+                    <p class="text-gray-600 text-center text-sm">تقويم غير مرئي مريح وفعال لتنسيق مثالي للأسنان.</p>
+                </div>
+                <div class="bg-red-50 p-6 rounded-xl shadow-lg border-t-4 border-red-500">
+                    <div class="text-4xl mb-4 text-center">🩹</div>
+                    <h3 class="text-xl font-bold mb-3 text-center">الطب الوقائي</h3>
+                    <p class="text-gray-600 text-center text-sm">فحوصات دورية وتنظيف عميق لحماية صحة فمك.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. قسم نموذج حجز موعد -->
+    <section id="booking-form" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4 max-w-2xl">
+            <h2 class="text-3xl font-bold text-center mb-8 text-gray-800">حجز موعدك الأولي</h2>
+            <form id="contactForm" class="bg-white p-8 rounded-2xl shadow-xl border border-gray-200">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">الاسم</label>
+                        <input type="text" id="name" required class="w-full px-4 py-2 border rounded-lg focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">الهاتف</label>
+                        <input type="tel" id="phone" required class="w-full px-4 py-2 border rounded-lg focus:ring-blue-500 outline-none">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">الخدمة</label>
+                    <select id="service" class="w-full px-4 py-2 border rounded-lg outline-none">
+                        <option>تبييض الأسنان</option>
+                        <option>زراعة الأسنان</option>
+                        <option>تقويم شفاف</option>
+                        <option>أخرى</option>
+                    </select>
+                </div>
+                <button type="submit" id="submitBtn" class="w-full bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 transition">
+                    إرسال طلب الحجز
+                </button>
+                <div id="responseMessage" class="mt-4 text-center hidden p-3 rounded-lg"></div>
+            </form>
+        </div>
+    </section>
+
+    <footer class="bg-gray-800 text-white py-8 text-center">
+        <p>عيادة الدكتور [اسم الطبيب] | هاتف: 00966-123-4567</p>
+        <p class="text-sm opacity-50 mt-2">جميع الحقوق محفوظة &copy; 2024</p>
+    </footer>
+
+    <script>
+        // --- Gemini AI Config ---
+        const apiKey = ""; // سيتم تزويده في بيئة التشغيل
+        
+        async function askAI(mode) {
+            const promptInput = document.getElementById('aiPrompt').value;
+            const resultDiv = document.getElementById('aiResult');
+            const container = document.getElementById('aiResponseContainer');
+            const diagnoseBtn = document.getElementById('aiBtnDiagnose');
+            const cosmeticBtn = document.getElementById('aiBtnCosmetic');
+
+            if (!promptInput.trim()) {
+                alert("يرجى كتابة وصف لحالتك أولاً");
+                return;
+            }
+
+            container.classList.remove('hidden');
+            resultDiv.innerHTML = '<span class="loading-dots">جارٍ تحليل البيانات من قبل الذكاء الاصطناعي</span>';
+            diagnoseBtn.disabled = true;
+            cosmeticBtn.disabled = true;
+
+            let systemInstruction = "";
+            if (mode === 'diagnose') {
+                systemInstruction = "أنت مساعد طبي ذكي في عيادة أسنان. قم بتحليل الأعراض التي يصفها المريض، واشرح الأسباب المحتملة بتبسيط، وحدد درجة الاستعجال (منخفضة، متوسطة، عالية). ذكر المريض دائماً بضرورة الفحص السريري. اجعل إجابتك باللغة العربية بأسلوب ودود ومختصر.";
+            } else {
+                systemInstruction = "أنت خبير تجميل أسنان. بناءً على رغبة المستخدم في تحسين ابتسامته، اقترح أفضل الحلول (تبييض، عدسات، تقويم شفاف، زراعة). اشرح فوائد كل اقتراح باختصار وجاذبية. اجعل الإجابة باللغة العربية بأسلوب احترافي.";
+            }
+
+            const payload = {
+                contents: [{ parts: [{ text: promptInput }] }],
+                systemInstruction: { parts: [{ text: systemInstruction }] }
+            };
+
+            // Exponential Backoff Implementation
+            const fetchWithRetry = async (url, options, retries = 5, backoff = 1000) => {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) throw new Error('API Error');
+                    return await response.json();
+                } catch (err) {
+                    if (retries <= 0) throw err;
+                    await new Promise(resolve => setTimeout(resolve, backoff));
+                    return fetchWithRetry(url, options, retries - 1, backoff * 2);
+                }
+            };
+
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+                const data = await fetchWithRetry(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const aiText = data.candidates?.[0]?.content?.parts?.[0]?.text || "عذراً، لم أتمكن من الحصول على إجابة حالياً.";
+                resultDiv.innerText = aiText;
+            } catch (error) {
+                resultDiv.innerText = "حدث خطأ في الاتصال بخادم الذكاء الاصطناعي. يرجى المحاولة لاحقاً.";
+            } finally {
+                diagnoseBtn.disabled = false;
+                cosmeticBtn.disabled = false;
+            }
+        }
+
+        // --- Slider Logic ---
+        let slideIndex = 0;
+        function showSlide(n) {
+            const slides = document.querySelectorAll('.slide');
+            if (n >= slides.length) slideIndex = 0;
+            if (n < 0) slideIndex = slides.length - 1;
+            slides.forEach(s => s.classList.remove('active'));
+            slides[slideIndex].classList.add('active');
+        }
+        function changeSlide(n) { slideIndex += n; showSlide(slideIndex); }
+        setInterval(() => { slideIndex++; showSlide(slideIndex); }, 5000);
+
+        // --- Form Logic (to submit.php) ---
+        document.getElementById('contactForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            const resMsg = document.getElementById('responseMessage');
+            
+            btn.disabled = true;
+            btn.innerText = "...جارٍ الحفظ";
+
+            const formData = {
+                name: document.getElementById('name').value,
+                phone: document.getElementById('phone').value,
+                service: document.getElementById('service').value,
+                message: "حجز عبر الموقع"
+            };
+
+            try {
+                const response = await fetch('submit.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+                const result = await response.json();
+                resMsg.classList.remove('hidden');
+                resMsg.innerText = result.message;
+                resMsg.className = result.success ? "mt-4 text-center p-3 rounded-lg bg-green-100 text-green-800" : "mt-4 text-center p-3 rounded-lg bg-red-100 text-red-800";
+                if(result.success) this.reset();
+            } catch (err) {
+                resMsg.classList.remove('hidden');
+                resMsg.innerText = "تعذر الاتصال بقاعدة البيانات حالياً.";
+                resMsg.className = "mt-4 text-center p-3 rounded-lg bg-red-100 text-red-800";
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "إرسال طلب الحجز";
+            }
+        });
+    </script>
+</body>
+</html>
